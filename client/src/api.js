@@ -1,4 +1,7 @@
 const TOKEN_KEY = 'tuition_token';
+// Set VITE_API_BASE_URL when the frontend is hosted separately (e.g. Vercel)
+// and the API lives elsewhere (e.g. Render). Empty = same origin.
+const API_BASE = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '');
 
 export function getToken() {
   return localStorage.getItem(TOKEN_KEY);
@@ -17,7 +20,7 @@ export async function api(path, options = {}) {
   const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
   const token = getToken();
   if (token) headers.Authorization = `Bearer ${token}`;
-  const res = await fetch(path, { ...options, headers });
+  const res = await fetch(`${API_BASE}${path}`, { ...options, headers });
   const data = await res.json().catch(() => ({}));
   if (res.status === 401 && path !== '/api/auth/login') {
     setToken(null);
