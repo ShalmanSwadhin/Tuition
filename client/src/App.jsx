@@ -47,13 +47,32 @@ async function copyText(text) {
   }
 }
 
+const WEEKDAYS_FULL = ['রবিবার', 'সোমবার', 'মঙ্গলবার', 'বুধবার', 'বৃহস্পতিবার', 'শুক্রবার', 'শনিবার'];
+function dayLabel(dateStr) {
+  const [y, m, d] = dateStr.split('-').map(Number);
+  const weekday = WEEKDAYS_FULL[new Date(y, m - 1, d).getDay()];
+  return `${d} ${BN_MONTHS[m - 1]} (${weekday})`;
+}
+
 function studentReport(row) {
   const s = row.student;
+  const days = row.days || [];
+  const presentDays = days.filter((d) => d.status === 'present');
+  const noteDaysList = days.filter((d) => d.status === 'note');
   const lines = [
     `${s.name} (Class ${s.className}) — ${monthLabel(row.month)}`,
     `মোট পড়ানো হয়েছে: ${row.counted} দিন${row.target ? ` (মাসে ${row.target} দিনের মধ্যে)` : ''}`,
     `Present: ${row.present} দিন, Absent: ${row.absent} দিন, Note-সহ গিয়েছিলাম: ${row.noteDays} দিন`,
   ];
+  if (presentDays.length > 0) {
+    lines.push(`Present দিনগুলো: ${presentDays.map((d) => dayLabel(d.date)).join(', ')}`);
+  }
+  if (noteDaysList.length > 0) {
+    lines.push('Note-সহ দিনগুলো:');
+    for (const d of noteDaysList) {
+      lines.push(`- ${dayLabel(d.date)}${d.note ? ` — ${d.note}` : ''}`);
+    }
+  }
   if (row.monthlyFee > 0) {
     lines.push(`বেতন: ${money(row.monthlyFee)}, পেয়েছি: ${money(row.paid)}, বাকি: ${money(row.due)}`);
   }
