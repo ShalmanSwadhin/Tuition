@@ -289,6 +289,9 @@ app.get('/api/summary', async (req, res, next) => {
         absent,
         noteDays,
         counted: present + noteDays,
+        days: rows
+          .map((a) => ({ date: a.date, status: a.status, note: a.note || '' }))
+          .sort((a, b) => a.date.localeCompare(b.date)),
         target: s.monthlyDays || 0,
         monthlyFee: s.monthlyFee || 0,
         paid,
